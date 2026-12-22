@@ -20,6 +20,9 @@ class ServiceRequest(Document):
 		for row in self.spare_parts:
 			row.amount = (row.qty or 0) * (row.rate or 0)
 
+		# Task 17: parent total from child rows
+		self.total_amount = sum(row.amount for row in self.spare_parts)
+
 		# Task 14 rules
 		self.validate_priority_needs_assignee()
 		self.validate_status_flow()

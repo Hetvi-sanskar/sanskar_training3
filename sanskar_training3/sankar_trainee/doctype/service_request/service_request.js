@@ -18,6 +18,16 @@ frappe.ui.form.on("Service Request", {
         frm.trigger("toggle_fields");
         frm.set_df_property("sla_date", "description", __("Set from priority"));
 
+        // Task 17: quick add dialog and grid operation
+        if (frm.doc.docstatus === 0) {
+            frm.add_custom_button(__("Quick Add Parts"), () => open_quick_add(frm));
+
+            const grid = frm.get_field("spare_parts").grid;
+            grid.add_custom_button(__("Count Selected"), () => {
+                frappe.msgprint(__("Selected rows: {0}", [grid.get_selected_children().length]));
+            });
+        }
+
         if (frm.is_new()) return;
 
         frm.add_custom_button(__("Open Requests"), () => {
@@ -119,9 +129,9 @@ frappe.ui.form.on("Service Request", {
     }
 });
 
-function set_amount(frm, cdt, cdn) {
-    const row = locals[cdt][cdn];
-    frappe.model.set_value(cdt, cdn, "amount", flt(row.qty) * flt(row.rate));
+function set_total(frm) {
+    const total = (frm.doc.spare_parts || []).reduce((s, r) => s + flt(r.amount), 0);
+    frm.set_value("total_amount", total);
 }
 
 function show_total(frm) {
@@ -129,22 +139,95 @@ function show_total(frm) {
     frappe.show_alert(__("Spare parts total: {0}", [format_currency(total)]));
 }
 
+function set_amount(frm, cdt, cdn) {
+    const row = locals[cdt][cdn];
+    frappe.model.set_value(cdt, cdn, "amount", flt(row.qty) * flt(row.rate))
+        .then(() => set_total(frm));
+}
+
+async function get_rate(item) {
+    const res = await frappe.xcall("frappe.client.get_value", {
+        doctype: "Item",
+        filters: { name: item },
+        fieldname: "standard_rate"
+    });
+    return flt(res.standard_rate);
+}
+
+function open_quick_add(frm) {
+    const d = new frappe.ui.Dialog({
+        title: __("Quick Add Spare Parts"),
+        size: "large",
+        fields: [
+            { fieldname: "replace", fieldtype: "Check", label: __("Replace existing rows") },
+            {
+                fieldname: "parts", fieldtype: "Table", label: __("Parts"),
+                in_place_edit: true, data: [],
+                fields: [
+                    { fieldname: "item", fieldtype: "Link", options: "Item", label: __("Item"),
+                      in_list_view: 1, reqd: 1,
+                      get_query: () => ({ filters: { disabled: 0 } }) },
+                    { fieldname: "qty", fieldtype: "Float", label: __("Qty"),
+                      in_list_view: 1, default: 1 },
+                    { fieldname: "rate", fieldtype: "Currency", label: __("Rate"),
+                      in_list_view: 1 }
+                ]
+            }
+        ],
+        primary_action_label: __("Add"),
+        async primary_action() {
+            const values = d.get_values();
+            if (!values) return;
+
+            const parts = (values.parts || []).filter(p => p.item);
+            if (!parts.length) {
+                frappe.msgprint(__("Add at least one part"));
+                return;
+            }
+            if (parts.some(p => flt(p.qty) <= 0)) {
+                frappe.msgprint(__("Qty must be greater than 0"));
+                return;
+            }
+            d.hide();
+
+            for (const p of parts) {
+                if (!flt(p.rate)) p.rate = await get_rate(p.item);
+            }
+
+            if (values.replace) frm.clear_table("spare_parts");
+
+            parts.forEach(p => {
+                frm.add_child("spare_parts", {
+                    item: p.item,
+                    qty: flt(p.qty),
+                    rate: flt(p.rate),
+                    amount: flt(p.qty) * flt(p.rate)
+                });
+            });
+
+            frm.refresh_field("spare_parts");
+            set_total(frm);
+            frm.trigger("toggle_fields");
+            frm.dirty();
+            frappe.show_alert({ message: __("Parts added"), indicator: "green" });
+        }
+    });
+
+    d.show();
+    d.set_value("replace", 0);
+}
+
 frappe.ui.form.on("Service Request Part", {
     async item(frm, cdt, cdn) {
         const row = locals[cdt][cdn];
         if (!row.item) return;
-        const res = await frappe.xcall("frappe.client.get_value", {
-            doctype: "Item",
-            filters: { name: row.item },
-            fieldname: "standard_rate"
-        });
-        await frappe.model.set_value(cdt, cdn, "rate", res.standard_rate || 0);
+        await frappe.model.set_value(cdt, cdn, "rate", await get_rate(row.item));
     },
     qty: set_amount,
     rate: set_amount,
     spare_parts_add(frm) {
         frappe.show_alert(__("Part row added"));
     },
-    spare_parts_remove: show_total,
+    spare_parts_remove: set_total,
     form_render: show_total
 });
