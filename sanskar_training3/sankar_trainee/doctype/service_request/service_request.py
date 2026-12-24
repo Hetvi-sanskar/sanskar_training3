@@ -4,7 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import getdate, today
+from frappe.utils import add_days, getdate, today
 
 
 class ServiceRequest(Document):
@@ -12,6 +12,14 @@ class ServiceRequest(Document):
 		# fill a default before the checks run
 		if not self.request_date:
 			self.request_date = today()
+
+		# Task 19: the public form does not ask for these mandatory fields
+		if frappe.flags.in_web_form and self.is_new():
+			if getdate(self.request_date) < getdate(today()):
+				frappe.throw(_("Request Date cannot be in the past"))
+			self.customer = "Website Customer"
+			self.item = "Website Service"
+			self.sla_date = add_days(self.request_date, 3)
 
 	def validate(self):
 		# Task 13 rules
@@ -44,6 +52,33 @@ class ServiceRequest(Document):
 		# runs only once, when the document is first created
 		frappe.msgprint(_("Service Request {0} created").format(self.name))
 
+		# Task 19: cache, realtime, email
+		frappe.cache.delete_value("t19_request_count")
+		frappe.publish_realtime(
+			"new_service_request",
+			{"name": self.name},
+			user="Administrator",
+			after_commit=True,
+		)
+		self.send_acknowledgement()
+
+	def send_acknowledgement(self):
+		if not self.email:
+			return
+		try:
+			message = frappe.render_template(
+				"sanskar_training3/templates/emails/service_request_ack.html",
+				{"doc": self},
+			)
+			frappe.sendmail(
+				recipients=[self.email],
+				subject=_("Request {0} received").format(self.name),
+				message=message,
+			)
+		except Exception:
+			frappe.clear_last_message()
+			frappe.log_error(title="Service Request email failed")
+
 	def on_update(self):
 		# runs after every successful save
 		if self.has_value_changed("status"):
@@ -61,3 +96,6 @@ class ServiceRequest(Document):
 
 	def on_cancel(self):
 		frappe.msgprint(_("Service Request {0} cancelled").format(self.name))
+
+	def on_trash(self):
+		frappe.cache.delete_value("t19_request_count")

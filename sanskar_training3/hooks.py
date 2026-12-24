@@ -283,4 +283,17 @@ fixtures = [
     {"dt": "Custom Field", "filters": [["module", "=", "Sankar trainee"]]},
     {"dt": "Property Setter", "filters": [["module", "=", "Sankar trainee"]]},
 ]
+#Fixtures
+fixtures = [
+    {"dt": "Custom Field", "filters": [["module", "=", "Sankar trainee"]]},
+    {"dt": "Property Setter", "filters": [["module", "=", "Sankar trainee"]]},
+]
 doctype_js = {"ToDo": "public/js/todo.js"}
+
+# Task 19
+jinja = {
+    "methods": ["sanskar_training3.jinja_utils.get_request_count"],
+    "filters": ["sanskar_training3.jinja_utils.mask_email"],
+}
+
+app_include_js = "/assets/sanskar_training3/js/t19_realtime.js"
