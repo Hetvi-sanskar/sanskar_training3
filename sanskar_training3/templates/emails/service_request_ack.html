@@ -1,0 +1,4 @@
+<p>Request {{ doc.name }} received.</p>
+<p>SLA days left: {{ days_left }}, Total: {{ total }}</p>
+<p>Email: {{ doc.email | mask_email }}</p>
+<p>Total requests: {{ get_request_count() }}</p>

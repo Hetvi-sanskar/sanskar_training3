@@ -284,3 +284,18 @@ fixtures = [
     {"dt": "Property Setter", "filters": [["module", "=", "Sankar trainee"]]},
 ]
 doctype_js = {"ToDo": "public/js/todo.js"}
+
+doc_events = {
+	"Service Request": {
+		"before_validate": "sanskar_training3.t19.set_web_defaults",
+		"after_insert": "sanskar_training3.t19.after_insert",
+		"on_trash": "sanskar_training3.t19.clear_count",
+	}
+}
+
+jinja = {
+	"methods": ["sanskar_training3.jinja_utils.get_request_count"],
+	"filters": ["sanskar_training3.jinja_utils.mask_email"],
+}
+
+app_include_js = "/assets/sanskar_training3/js/t19_realtime.js"

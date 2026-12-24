@@ -17,7 +17,9 @@
   "description",
   "spare_parts",
   "total_amount",
-  "amended_from"
+  "amended_from",
+  "customer_name",
+  "email"
  ],
  "fields": [
   {
@@ -93,6 +95,17 @@
    "fieldtype": "Currency",
    "label": "Total Amount",
    "read_only": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
   }
  ],
  "grid_page_length": 50,
@@ -100,7 +113,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-22 14:58:35.798891",
+ "modified": "2026-12-24 11:33:53.413556",
  "modified_by": "Administrator",
  "module": "Sankar trainee",
  "name": "Service Request",
