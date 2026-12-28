@@ -310,3 +310,8 @@ permission_query_conditions = {
 has_permission = {
     "Service Request": "sanskar_training3.permissions.sr_has_permission"
 }
+scheduler_events = {
+    "hourly": [
+        "sanskar_training3.tasks.queue_overdue_alerts",
+    ],
+}
