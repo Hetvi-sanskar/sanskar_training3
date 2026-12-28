@@ -1,0 +1,53 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-11-23 12:05:06.970243",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "parents_info_section",
+  "column_break_hlaj",
+  "fathername",
+  "mothername"
+ ],
+ "fields": [
+  {
+   "fieldname": "parents_info_section",
+   "fieldtype": "Section Break",
+   "label": "Parents info"
+  },
+  {
+   "fieldname": "column_break_hlaj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fathername",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "fathername"
+  },
+  {
+   "fieldname": "mothername",
+   "fieldtype": "Data",
+   "label": "mothername "
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-11-23 12:15:34.121759",
+ "modified_by": "Administrator",
+ "module": "Sankar trainee",
+ "name": "Parents INFO",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

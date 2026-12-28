@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-11-18 16:20:15.048212",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "name1",
+  "new",
+  "section_break_afbr",
+  "parentinfo",
+  "tab_2_tab",
+  "deapartment"
+ ],
+ "fields": [
+  {
+   "fieldname": "name1",
+   "fieldtype": "Data",
+   "label": "Name"
+  },
+  {
+   "fieldname": "tab_2_tab",
+   "fieldtype": "Tab Break",
+   "label": "Tab 2"
+  },
+  {
+   "fieldname": "deapartment",
+   "fieldtype": "Text",
+   "label": "Deapartment"
+  },
+  {
+   "fieldname": "new",
+   "fieldtype": "Button",
+   "label": "new"
+  },
+  {
+   "fieldname": "section_break_afbr",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "parentinfo",
+   "fieldtype": "Table",
+   "label": "Parentinfo",
+   "options": "Parents INFO"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-11-23 12:20:23.141912",
+ "modified_by": "Administrator",
+ "module": "Sankar trainee",
+ "name": "Student",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

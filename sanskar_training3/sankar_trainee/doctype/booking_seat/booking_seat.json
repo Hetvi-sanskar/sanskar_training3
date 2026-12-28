@@ -1,0 +1,49 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-11-23 15:17:39.291677",
+ "description": "Task 9 child table sample",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "seat_no",
+  "seat_type",
+  "rate"
+ ],
+ "fields": [
+  {
+   "fieldname": "seat_no",
+   "fieldtype": "Date",
+   "label": "Seat No"
+  },
+  {
+   "fieldname": "seat_type",
+   "fieldtype": "Select",
+   "label": "Seat Type",
+   "options": "Regular\nPremium"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "label": "Rate"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-11-23 16:00:48.300240",
+ "modified_by": "Administrator",
+ "module": "Sankar trainee",
+ "name": "Booking Seat",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
