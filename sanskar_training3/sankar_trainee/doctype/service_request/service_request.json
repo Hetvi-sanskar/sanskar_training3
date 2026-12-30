@@ -60,7 +60,8 @@
    "default": "Today",
    "fieldname": "request_date",
    "fieldtype": "Date",
-   "label": "Request Date"
+   "label": "Request Date",
+   "search_index": 1
   },
   {
    "fieldname": "sla_date",
@@ -73,7 +74,8 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Open\nIn Progress\nResolved\nClosed"
+   "options": "Open\nIn Progress\nResolved\nClosed",
+   "search_index": 1
   },
   {
    "fieldname": "priority",
@@ -123,7 +125,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-30 10:30:02.453826",
+ "modified": "2026-12-30 12:12:41.509163",
  "modified_by": "Administrator",
  "module": "Sankar trainee",
  "name": "Service Request",

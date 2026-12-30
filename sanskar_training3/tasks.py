@@ -28,6 +28,9 @@ def send_overdue_alert(sr_name):
 	if str(doc.overdue_alerted_on) == today():
 		return  # already alerted today
 
+	if doc.status in ("Completed", "Closed", "Cancelled") or doc.docstatus == 2:
+		return
+
 	# assigned_to holds an Employee ID, but ToDo needs a User
 	user = None
 	if doc.assigned_to:

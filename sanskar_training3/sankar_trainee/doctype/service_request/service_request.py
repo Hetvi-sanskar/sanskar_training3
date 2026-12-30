@@ -4,7 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import add_days, getdate, today
+from frappe.utils import add_days, flt, getdate, today
 
 
 class ServiceRequest(Document):
@@ -26,7 +26,9 @@ class ServiceRequest(Document):
 		if self.sla_date and self.request_date and getdate(self.sla_date) < getdate(self.request_date):
 			frappe.throw(_("SLA Date cannot be before Request Date"))
 		for row in self.spare_parts:
-			row.amount = (row.qty or 0) * (row.rate or 0)
+			if flt(row.qty) <= 0 or flt(row.rate) < 0:
+				frappe.throw(_("Qty must be above 0 and Rate cannot be negative"))
+			row.amount = flt(row.qty) * flt(row.rate)
 
 		# Task 17: parent total from child rows
 		self.total_amount = sum(row.amount for row in self.spare_parts)
@@ -46,7 +48,7 @@ class ServiceRequest(Document):
 
 	def before_save(self):
 		# last step before the database write
-		frappe.logger().info(f"Saving Service Request {self.name}")
+		frappe.logger("sanskar_training3").info(f"Saving Service Request {self.name}")
 
 	def after_insert(self):
 		# runs only once, when the document is first created
@@ -82,10 +84,7 @@ class ServiceRequest(Document):
 	def on_update(self):
 		# runs after every successful save
 		if self.has_value_changed("status"):
-			frappe.log_error(
-				title="Service Request status changed",
-				message=f"{self.name} is now {self.status}",
-			)
+			frappe.logger("sanskar_training3").info(f"{self.name} is now {self.status}")
 
 	def before_submit(self):
 		if not self.assigned_to:

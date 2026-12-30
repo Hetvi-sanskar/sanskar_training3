@@ -5,7 +5,7 @@ from frappe.model.document import Document
 
 
 class VirtualMovieCatalog(Document):
-	RECORDS: ClassVar = {
+	RECORDS: ClassVar[dict] = {
 		"MOVIE-001": {
 			"name": "MOVIE-001",
 			"movie_title": "The Example Film",
