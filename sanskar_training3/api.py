@@ -13,7 +13,6 @@ def create_request(
 	description: str = "",
 	priority: str = "Medium",
 	assigned_to: str | None = None,
-	status: str = "Open",
 ):
 	"""Create a Service Request after checking create permission."""
 	frappe.has_permission(DOCTYPE, "create", throw=True)
@@ -24,7 +23,7 @@ def create_request(
 		"sla_date": sla_date,
 		"description": description,
 		"priority": priority,
-		"status": status,
+		"status": "Open",
 	}
 	if assigned_to:
 		doc_data["assigned_to"] = assigned_to
