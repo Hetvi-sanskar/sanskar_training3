@@ -16,5 +16,9 @@
 - [x] 6 tests pass
 
 ## Pending
-- [ ] pre-commit (ruff, eslint, prettier)
+- [x] pre-commit (ruff, eslint, prettier)
 - [ ] Full manual review of service_request.js
+
+## Added later
+- [x] Index on status and request_date
+- [x] API key removed from Postman environment file
