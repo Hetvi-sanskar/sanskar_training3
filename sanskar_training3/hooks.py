@@ -278,40 +278,59 @@ app_license = "mit"
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-#Fixtures
+# Fixtures
 # Fixtures
 fixtures = [
-    {"dt": "Custom Field", "filters": [["module", "=", "Sankar trainee"]]},
-    {"dt": "Property Setter", "filters": [["module", "=", "Sankar trainee"]]},
-    {"dt": "Role", "filters": [["name", "in", [
-        "SR Executive", "SR Supervisor", "SR Manager", "SR Head", "Service API"]]]},
-    {"dt": "Custom DocPerm", "filters": [["parent", "in", [
-        "Service Request", "Customer", "Item", "Employee"]]]},
-    {"dt": "Workflow State", "filters": [["name", "in", [
-        "Draft", "Pending Supervisor", "Pending Manager", "Pending Head",
-        "Rejected", "Approved", "Cancelled"]]]},
-    {"dt": "Workflow Action Master", "filters": [["name", "in", [
-        "Send for Approval", "Approve", "Reject", "Cancel"]]]},
-    {"dt": "Workflow", "filters": [["name", "=", "Service Request Approval"]]},
+	{"dt": "Custom Field", "filters": [["module", "=", "Sankar trainee"]]},
+	{"dt": "Property Setter", "filters": [["module", "=", "Sankar trainee"]]},
+	{
+		"dt": "Role",
+		"filters": [
+			["name", "in", ["SR Executive", "SR Supervisor", "SR Manager", "SR Head", "Service API"]]
+		],
+	},
+	{
+		"dt": "Custom DocPerm",
+		"filters": [["parent", "in", ["Service Request", "Customer", "Item", "Employee"]]],
+	},
+	{
+		"dt": "Workflow State",
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Draft",
+					"Pending Supervisor",
+					"Pending Manager",
+					"Pending Head",
+					"Rejected",
+					"Approved",
+					"Cancelled",
+				],
+			]
+		],
+	},
+	{
+		"dt": "Workflow Action Master",
+		"filters": [["name", "in", ["Send for Approval", "Approve", "Reject", "Cancel"]]],
+	},
+	{"dt": "Workflow", "filters": [["name", "=", "Service Request Approval"]]},
 ]
 doctype_js = {"ToDo": "public/js/todo.js"}
 
 # Task 19
 jinja = {
-    "methods": ["sanskar_training3.jinja_utils.get_request_count"],
-    "filters": ["sanskar_training3.jinja_utils.mask_email"],
+	"methods": ["sanskar_training3.jinja_utils.get_request_count"],
+	"filters": ["sanskar_training3.jinja_utils.mask_email"],
 }
 
 app_include_js = "/assets/sanskar_training3/js/t19_realtime.js"
-permission_query_conditions = {
-    "Service Request": "sanskar_training3.permissions.sr_query"
-}
+permission_query_conditions = {"Service Request": "sanskar_training3.permissions.sr_query"}
 
-has_permission = {
-    "Service Request": "sanskar_training3.permissions.sr_has_permission"
-}
+has_permission = {"Service Request": "sanskar_training3.permissions.sr_has_permission"}
 scheduler_events = {
-    "hourly": [
-        "sanskar_training3.tasks.queue_overdue_alerts",
-    ],
+	"hourly": [
+		"sanskar_training3.tasks.queue_overdue_alerts",
+	],
 }
