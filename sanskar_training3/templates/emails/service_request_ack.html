@@ -1,0 +1,4 @@
+<p>Hello {{ doc.customer_name | e }},</p>
+<p>We received your request <b>{{ doc.name }}</b>.</p>
+<p>Email: {{ doc.email | mask_email | e }}</p>
+<p>Total requests: {{ get_request_count() }}</p>

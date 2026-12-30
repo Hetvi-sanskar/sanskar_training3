@@ -1,0 +1,1236 @@
+{
+	"info": {
+		"_postman_id": "7a8f3b2c-91d4-4c5e-8a6b-1f2e3d4c5b6a",
+		"name": "Service Request APIs (T18)",
+		"description": "Postman collection covering Frappe T18: Custom Whitelisted APIs (@frappe.whitelist, permission checks, @rate_limit), REST v1 (/api/resource, /api/method), REST v2 (/api/v2/document, /api/v2/method), File Upload, and Authentication (Session Cookie, Token api_key:api_secret, OAuth 2.0 Bearer).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "value",
+				"value": "token {{api_key}}:{{api_secret}}",
+				"type": "string"
+			},
+			{
+				"key": "key",
+				"value": "Authorization",
+				"type": "string"
+			},
+			{
+				"key": "in",
+				"value": "header",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8001",
+			"type": "string"
+		},
+		{
+			"key": "api_key",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "api_secret",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "bearer_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "usr",
+			"value": "Administrator",
+			"type": "string"
+		},
+		{
+			"key": "pwd",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "oauth_client_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "oauth_client_secret",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "oauth_redirect_uri",
+			"value": "http://127.0.0.1:8001",
+			"type": "string"
+		},
+		{
+			"key": "oauth_code",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "request_name",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "customer",
+			"value": "Hetvi",
+			"type": "string"
+		},
+		{
+			"key": "item",
+			"value": "Capacitor",
+			"type": "string"
+		},
+		{
+			"key": "assigned_to",
+			"value": "HR-EMP-00001",
+			"type": "string"
+		},
+		{
+			"key": "sla_date",
+			"value": "2026-12-31",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Authentication",
+			"description": "Session Cookie, Token (api_key:api_secret), and OAuth 2.0 Bearer authentication flows.",
+			"item": [
+				{
+					"name": "Session Cookie - Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Login succeeded', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"usr\": \"{{usr}}\",\n  \"pwd\": \"{{pwd}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/method/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"login"
+							]
+						},
+						"description": "Authenticates via Frappe session cookie (`sid`). Postman's cookie jar persists the session cookie for subsequent requests."
+					}
+				},
+				{
+					"name": "Token Auth - Verify Logged User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Authenticated user returned', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.message).to.be.a('string').and.not.eql('Guest');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/method/frappe.auth.get_logged_user",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"frappe.auth.get_logged_user"
+							]
+						},
+						"description": "Uses collection-level `Authorization: token {{api_key}}:{{api_secret}}` header."
+					}
+				},
+				{
+					"name": "OAuth 2.0 - Exchange Code for Bearer Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const json = pm.response.json();",
+									"    if (json.access_token) {",
+									"        pm.collectionVariables.set('bearer_token', json.access_token);",
+									"    }",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "authorization_code",
+									"type": "text"
+								},
+								{
+									"key": "code",
+									"value": "{{oauth_code}}",
+									"type": "text"
+								},
+								{
+									"key": "redirect_uri",
+									"value": "{{oauth_redirect_uri}}",
+									"type": "text"
+								},
+								{
+									"key": "client_id",
+									"value": "{{oauth_client_id}}",
+									"type": "text"
+								},
+								{
+									"key": "client_secret",
+									"value": "{{oauth_client_secret}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/method/frappe.integrations.oauth2.get_token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"frappe.integrations.oauth2.get_token"
+							]
+						},
+						"description": "Exchanges an OAuth 2.0 authorization code (obtained via `/api/method/frappe.integrations.oauth2.authorize`) for an access token."
+					}
+				},
+				{
+					"name": "OAuth 2.0 Bearer - Verify Logged User",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{bearer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/method/frappe.auth.get_logged_user",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"frappe.auth.get_logged_user"
+							]
+						},
+						"description": "Calls a whitelisted endpoint using `Authorization: Bearer {{bearer_token}}`."
+					}
+				},
+				{
+					"name": "Session Cookie - Logout",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/method/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"logout"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Custom Whitelisted APIs (v1)",
+			"description": "Custom whitelisted endpoints in `sanskar_training3.api` with method restrictions, permission checks, and rate limiting.",
+			"item": [
+				{
+					"name": "Ping (Public Guest + Rate Limited 5/60s)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200 or 429 when rate-limited', function () {",
+									"    pm.expect([200, 429]).to.include(pm.response.code);",
+									"});",
+									"if (pm.response.code === 200) {",
+									"    pm.test('Returns expected health message', function () {",
+									"        pm.expect(pm.response.json().message).to.eql('Service Request API is up');",
+									"    });",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/method/sanskar_training3.api.ping",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"sanskar_training3.api.ping"
+							]
+						},
+						"description": "Public endpoint (`allow_guest=True`, `methods=['GET']`) protected by `@rate_limit(limit=5, seconds=60)`. Exceeding 5 requests in 60s returns HTTP 429."
+					}
+				},
+				{
+					"name": "Create Service Request (POST)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Created Service Request', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const msg = pm.response.json().message;",
+									"    pm.expect(msg).to.have.property('name');",
+									"    pm.collectionVariables.set('request_name', msg.name);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customer\": \"{{customer}}\",\n  \"item\": \"{{item}}\",\n  \"sla_date\": \"{{sla_date}}\",\n  \"description\": \"Created via Postman Token Auth\",\n  \"priority\": \"Medium\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/method/sanskar_training3.api.create_request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"sanskar_training3.api.create_request"
+							]
+						},
+						"description": "Enforces `methods=['POST']` and `frappe.has_permission('Service Request', 'create', throw=True)`. Saves the returned document name into `{{request_name}}`."
+					}
+				},
+				{
+					"name": "List Service Requests (GET + Filters + Pagination)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('List returned array', function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().message).to.be.an('array');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/method/sanskar_training3.api.list_requests?status=Open&start=0&page_length=20",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"sanskar_training3.api.list_requests"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "Open"
+								},
+								{
+									"key": "priority",
+									"value": "Medium",
+									"disabled": true
+								},
+								{
+									"key": "start",
+									"value": "0"
+								},
+								{
+									"key": "page_length",
+									"value": "20"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Service Request (GET)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Fetched Service Request', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const doc = pm.response.json().message;",
+									"    pm.expect(doc.name).to.eql(pm.collectionVariables.get('request_name'));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/method/sanskar_training3.api.get_request?name={{request_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"sanskar_training3.api.get_request"
+							],
+							"query": [
+								{
+									"key": "name",
+									"value": "{{request_name}}"
+								}
+							]
+						},
+						"description": "Checks `doc.check_permission('read')` and applies field-level read permissions."
+					}
+				},
+				{
+					"name": "Update Service Request Status (POST)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Updated Service Request status', function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().message.status).to.eql('In Progress');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"{{request_name}}\",\n  \"status\": \"In Progress\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/method/sanskar_training3.api.update_status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"sanskar_training3.api.update_status"
+							]
+						}
+					}
+				},
+				{
+					"name": "Negative - GET on POST-only Create (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('GET rejected on POST-only endpoint', function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/method/sanskar_training3.api.create_request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"sanskar_training3.api.create_request"
+							]
+						}
+					}
+				},
+				{
+					"name": "Negative - Unauthenticated Create (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Guest rejected on non-guest endpoint', function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customer\": \"{{customer}}\",\n  \"item\": \"{{item}}\",\n  \"sla_date\": \"{{sla_date}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/method/sanskar_training3.api.create_request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"sanskar_training3.api.create_request"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. REST v1 (/api/resource)",
+			"description": "Standard Frappe REST v1 resource endpoints with filters, fields, order_by, and pagination.",
+			"item": [
+				{
+					"name": "v1 List Service Requests (filters, fields, order_by, pagination)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('REST v1 list returned 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().data).to.be.an('array');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/resource/Service Request?fields=[\"name\",\"customer\",\"item\",\"status\",\"priority\",\"sla_date\",\"modified\"]&filters=[[\"Service Request\",\"status\",\"=\",\"Open\"]]&order_by=modified desc&limit_start=0&limit_page_length=20",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"resource",
+								"Service Request"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "[\"name\",\"customer\",\"item\",\"status\",\"priority\",\"sla_date\",\"modified\"]"
+								},
+								{
+									"key": "filters",
+									"value": "[[\"Service Request\",\"status\",\"=\",\"Open\"]]"
+								},
+								{
+									"key": "order_by",
+									"value": "modified desc"
+								},
+								{
+									"key": "limit_start",
+									"value": "0"
+								},
+								{
+									"key": "limit_page_length",
+									"value": "20"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "v1 Create Service Request (POST)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('REST v1 created document', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const data = pm.response.json().data;",
+									"    pm.expect(data).to.have.property('name');",
+									"    pm.collectionVariables.set('request_name', data.name);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customer\": \"{{customer}}\",\n  \"item\": \"{{item}}\",\n  \"sla_date\": \"{{sla_date}}\",\n  \"status\": \"Open\",\n  \"priority\": \"Medium\",\n  \"description\": \"Created via REST v1\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/resource/Service Request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"resource",
+								"Service Request"
+							]
+						}
+					}
+				},
+				{
+					"name": "v1 Read Service Request (GET)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/resource/Service Request/{{request_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"resource",
+								"Service Request",
+								"{{request_name}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "v1 Update Service Request (PUT)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"In Progress\",\n  \"description\": \"Updated via REST v1 PUT\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/resource/Service Request/{{request_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"resource",
+								"Service Request",
+								"{{request_name}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "v1 Delete Service Request (DELETE)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/resource/Service Request/{{request_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"resource",
+								"Service Request",
+								"{{request_name}}"
+							]
+						},
+						"description": "Requires delete permission on Service Request for the authenticated user."
+					}
+				}
+			]
+		},
+		{
+			"name": "4. REST v2 (/api/v2)",
+			"description": "Frappe REST v2 endpoints (`/api/v2/document/...`, `/api/v2/method/...`, `/api/v2/doctype/...`).",
+			"item": [
+				{
+					"name": "v2 Method - Ping (Guest + Rate Limited)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v2/method/sanskar_training3.api.ping",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"method",
+								"sanskar_training3.api.ping"
+							]
+						}
+					}
+				},
+				{
+					"name": "v2 Method - Create Service Request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('v2 method created Service Request', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const data = pm.response.json().data;",
+									"    pm.expect(data).to.have.property('name');",
+									"    pm.collectionVariables.set('request_name', data.name);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customer\": \"{{customer}}\",\n  \"item\": \"{{item}}\",\n  \"sla_date\": \"{{sla_date}}\",\n  \"description\": \"Created via REST v2 method\",\n  \"priority\": \"Medium\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v2/method/sanskar_training3.api.create_request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"method",
+								"sanskar_training3.api.create_request"
+							]
+						}
+					}
+				},
+				{
+					"name": "v2 Method - List Service Requests",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v2/method/sanskar_training3.api.list_requests?status=Open&start=0&page_length=20",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"method",
+								"sanskar_training3.api.list_requests"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "Open"
+								},
+								{
+									"key": "start",
+									"value": "0"
+								},
+								{
+									"key": "page_length",
+									"value": "20"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "v2 Method - Get Service Request",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v2/method/sanskar_training3.api.get_request?name={{request_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"method",
+								"sanskar_training3.api.get_request"
+							],
+							"query": [
+								{
+									"key": "name",
+									"value": "{{request_name}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "v2 Method - Update Status",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"{{request_name}}\",\n  \"status\": \"In Progress\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v2/method/sanskar_training3.api.update_status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"method",
+								"sanskar_training3.api.update_status"
+							]
+						}
+					}
+				},
+				{
+					"name": "v2 Document List (filters, fields, order_by, start, limit)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('REST v2 document list returned data and has_next_page', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data).to.be.an('array');",
+									"    pm.expect(json).to.have.property('has_next_page');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v2/document/Service Request?fields=[\"name\",\"customer\",\"item\",\"status\",\"priority\",\"sla_date\"]&filters={\"status\":\"Open\"}&order_by=modified desc&start=0&limit=20",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"document",
+								"Service Request"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "[\"name\",\"customer\",\"item\",\"status\",\"priority\",\"sla_date\"]"
+								},
+								{
+									"key": "filters",
+									"value": "{\"status\":\"Open\"}"
+								},
+								{
+									"key": "order_by",
+									"value": "modified desc"
+								},
+								{
+									"key": "start",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "v2 Create Document (POST)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customer\": \"{{customer}}\",\n  \"item\": \"{{item}}\",\n  \"sla_date\": \"{{sla_date}}\",\n  \"status\": \"Open\",\n  \"priority\": \"Medium\",\n  \"description\": \"Created via REST v2 document endpoint\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v2/document/Service Request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"document",
+								"Service Request"
+							]
+						}
+					}
+				},
+				{
+					"name": "v2 Read Document (GET)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v2/document/Service Request/{{request_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"document",
+								"Service Request",
+								"{{request_name}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "v2 Update Document (PATCH)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": \"Updated via REST v2 PATCH\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v2/document/Service Request/{{request_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"document",
+								"Service Request",
+								"{{request_name}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "v2 Document Count (GET)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v2/doctype/Service Request/count",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"doctype",
+								"Service Request",
+								"count"
+							]
+						}
+					}
+				},
+				{
+					"name": "v2 Delete Document (DELETE)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v2/document/Service Request/{{request_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"document",
+								"Service Request",
+								"{{request_name}}"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "5. File Upload",
+			"description": "Attach files to a Service Request via Frappe's built-in v1 and v2 upload_file endpoints.",
+			"item": [
+				{
+					"name": "Upload File to Service Request (v1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('File uploaded via v1', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const msg = pm.response.json().message;",
+									"    pm.expect(msg).to.have.property('file_url');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": ""
+								},
+								{
+									"key": "doctype",
+									"value": "Service Request",
+									"type": "text"
+								},
+								{
+									"key": "docname",
+									"value": "{{request_name}}",
+									"type": "text"
+								},
+								{
+									"key": "is_private",
+									"value": "1",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/method/upload_file",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"method",
+								"upload_file"
+							]
+						},
+						"description": "Select a local file in the `file` form-data field before sending."
+					}
+				},
+				{
+					"name": "Upload File to Service Request (v2)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('File uploaded via v2', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const data = pm.response.json().data;",
+									"    pm.expect(data).to.have.property('file_url');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": ""
+								},
+								{
+									"key": "doctype",
+									"value": "Service Request",
+									"type": "text"
+								},
+								{
+									"key": "docname",
+									"value": "{{request_name}}",
+									"type": "text"
+								},
+								{
+									"key": "is_private",
+									"value": "1",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v2/method/upload_file",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"method",
+								"upload_file"
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}

@@ -1,6 +1,7 @@
 {
  "actions": [],
  "allow_bulk_edit": 1,
+ "allow_import": 1,
  "allow_rename": 1,
  "autoname": "SR-.YYYY.-.####",
  "creation": "2026-11-26 12:20:14.002676",
@@ -16,7 +17,11 @@
   "priority",
   "description",
   "spare_parts",
-  "amended_from"
+  "total_amount",
+  "amended_from",
+  "customer_name",
+  "email",
+  "overdue_alerted_on"
  ],
  "fields": [
   {
@@ -86,6 +91,31 @@
    "fieldtype": "Table",
    "label": "Spare Parts",
    "options": "Service Request Part"
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Total Amount",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "overdue_alerted_on",
+   "fieldtype": "Date",
+   "label": "Overdue Alert On",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
@@ -93,7 +123,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-11-26 12:51:39.601932",
+ "modified": "2026-12-30 10:30:02.453826",
  "modified_by": "Administrator",
  "module": "Sankar trainee",
  "name": "Service Request",
